@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		ABEB8E9E30C085AA0091C6B7 /* SongClips-swiftUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SongClips-swiftUI.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		ABEB8E9E30C085AA0091C6B7 /* SongClips.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SongClips.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -51,7 +51,7 @@
 		ABEB8E9F30C085AA0091C6B7 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				ABEB8E9E30C085AA0091C6B7 /* SongClips-swiftUI.app */,
+				ABEB8E9E30C085AA0091C6B7 /* SongClips.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -74,7 +74,7 @@
 			);
 			name = "SongClips-swiftUI";
 			productName = "SongClips-swiftUI";
-			productReference = ABEB8E9E30C085AA0091C6B7 /* SongClips-swiftUI.app */;
+			productReference = ABEB8E9E30C085AA0091C6B7 /* SongClips.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
