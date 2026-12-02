@@ -495,3 +495,47 @@ git add new/path
 **Xcode note:** when you rename a target, scheme or folder from inside Xcode, Xcode does the rename on disk and updates `project.pbxproj`. Git then sees it as a rename when you stage it. If you use `git mv` in the terminal on files Xcode tracks, you also have to fix the references in `project.pbxproj`. Otherwise Xcode will show those files in red as missing.
 
 *Time: 12s · Cost: $0.1746 (input 6, output 1.1k, cache write 17.0k, cache read 87.5k) · session $0.1746*
+
+---
+
+## User (12/2/2026, 12:07:26 PM)
+
+```
+<ide_opened_file>The user opened the file /Users/jht2/Documents/projects/_2026/SongClips-2026/SongClips/_prompts.txt in the IDE. This may or may not be related to the current task.</ide_opened_file>
+
+
+
+aa/SongClips-swiftUI is a new xcode project 
+incorporate all the source code and media assets
+from SongClips-swiftUI-b2026-12-02
+coping only items needed to build app aa/SongClips-swiftUI-b2026-12-02/SongClips-swiftUI.xcodeproj
+```
+
+## Assistant
+
+Now the two project files, to see what the old build actually references and how the new project is set up.
+
+Now the project file: use the copied Info.plist (excluded from bundle copy), and match the old target's Swift 6, product name, and version settings.
+
+Building for the simulator to verify.
+
+I copied everything the old project builds from into `aa/SongClips-swiftUI`, and the new project builds for the iOS Simulator (`BUILD SUCCEEDED`, no compile warnings). I haven't run it on a simulator or device, and I didn't commit anything.
+
+**What I copied** into the project's source folder [SongClips-swiftUI/SongClips-swiftUI/](SongClips-swiftUI/SongClips-swiftUI/):
+- **Code:** all 24 Swift files from `Sources/`, keeping their `App/`, `Model/`, `Playback/`, `UI/` and `Util/` folders. The code itself is unchanged.
+- **Info.plist:** the old one. It has the URL scheme, the Apple Music and camera permission messages, the network setting and the orientations.
+- **Assets.xcassets:** replaced with the old one, so the new project has the real app icon.
+- **`Resources/`:** the 31 images from `img/`, `no_artwork.png`, `Settings.bundle`, and `Default.png` and `icon_48.png` from `Resources-SongClips/`. In the built app, all the images sit at the top level, as they did before, so the code still finds them by name.
+
+**What I removed:** the template `ContentView.swift` and `SongClips_swiftUIApp.swift`. The old `App/SongClipsApp.swift` is now the app's entry point.
+
+**Project setting changes,** in [project.pbxproj](SongClips-swiftUI/SongClips-swiftUI.xcodeproj/project.pbxproj), to match the old project:
+- The project now uses the copied `Info.plist` instead of generating one.
+- Swift language version is 6.0, as before (the template had 5.0).
+- The app is named `SongClips` again (`PRODUCT_NAME`), not `SongClips-swiftUI`. The code reads this name, and it's the name shown on the home screen.
+- Version is 4.0, build 3.
+- I turned off a newer import check that the template enables. With it on, the old code fails to build with errors about a missing `import os`. Turning it off keeps the code unchanged; adding `import os` to the affected files would work too if you'd rather keep the check.
+
+I didn't copy the old shared scheme. Xcode creates its own `SongClips-swiftUI` scheme for the new target.
+
+*Time: 1m 14s · Cost: $0.5855 (input 18, output 6.6k, cache write 45.4k, cache read 452.1k) · session $0.5855*
