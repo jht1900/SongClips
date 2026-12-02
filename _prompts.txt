@@ -80,3 +80,11 @@ rename target and app name SongClips4 to SongClips
 explain use of git mv
 
 git mv aa/SongClips-swiftUI aa/SongClips-swiftUI-b2026-12-02
+
+0.11
+
+aa/SongClips-swiftUI is a new xcode project 
+incorporate all the source code and media assets
+from SongClips-swiftUI-b2026-12-02
+coping only items needed to build app aa/SongClips-swiftUI-b2026-12-02/SongClips-swiftUI.xcodeproj
+
