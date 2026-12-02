@@ -63,8 +63,9 @@ struct ClipListView: View {
     /// Play the tapped clip, or pause if it is already playing, and go back to the player.
     private func play(_ clip: Clip, at index: Int) {
         let wasCurrent = index == songList.reportedClipIndex
+        // Setting currentTime also makes this clip the one play modes act on.
+        // Do not re-read the time here: the music player may still report the pre-seek time.
         songList.currentTime = clip.startTime
-        songList.establishClipForCurrentTime()
         if wasCurrent && songList.isPlaying {
             songList.pause()
         } else {

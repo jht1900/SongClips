@@ -88,3 +88,11 @@ incorporate all the source code and media assets
 from SongClips-swiftUI-b2026-12-02
 coping only items needed to build app aa/SongClips-swiftUI-b2026-12-02/SongClips-swiftUI.xcodeproj
 
+0.12
+
+in aa/SongClips-swiftUI
+the clip repeat option is not honored
+when selected the clip should be repeated when played
+plan a way to test this with mock audio file
+
+add the test target and the mock-audio

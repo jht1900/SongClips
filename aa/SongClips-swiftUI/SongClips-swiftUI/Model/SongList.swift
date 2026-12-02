@@ -53,6 +53,9 @@ final class SongList {
     /// "Previous" within this many seconds of a clip's start goes to the previous clip,
     /// otherwise it restarts the current clip.
     private static let previousClipRestartWindow: TimeInterval = 1.0
+    /// A clip that runs to the end of the song ends this much earlier, so play modes act
+    /// before the player stops at the end of the media (the timer would never see the end).
+    static let songEndGuard: TimeInterval = 0.3
 
     // MARK: Observed state
 
@@ -543,10 +546,6 @@ final class SongList {
         userDefaultsSyncNeeded = true
     }
 
-    func establishClipForCurrentTime() {
-        establishClip(at: currentClipIndex)
-    }
-
     /// Make clip `index` the clip that play modes act on, and apply its playback rate.
     func establishClip(at index: Int) {
         lastClipIndex = index
@@ -614,7 +613,10 @@ final class SongList {
     /// Apply the play mode when playback passes the end of the current clip.
     /// Returns the time to report, which changes when playback jumps.
     private func handlePlayMode(at time: TimeInterval) -> TimeInterval {
-        let clipEnd = lastClipStart + lastClipDuration
+        var clipEnd = lastClipStart + lastClipDuration
+        if let duration = currentSong?.duration, duration > Self.songEndGuard {
+            clipEnd = min(clipEnd, duration - Self.songEndGuard)
+        }
         guard time >= clipEnd else { return time }
         switch playMode {
         case .none, .continue:

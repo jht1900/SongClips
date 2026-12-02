@@ -539,3 +539,59 @@ I copied everything the old project builds from into `aa/SongClips-swiftUI`, and
 I didn't copy the old shared scheme. Xcode creates its own `SongClips-swiftUI` scheme for the new target.
 
 *Time: 1m 14s · Cost: $0.5855 (input 18, output 6.6k, cache write 45.4k, cache read 452.1k) · session $0.5855*
+
+---
+
+## User (12/2/2026, 12:42:18 PM)
+
+```
+in aa/SongClips-swiftUI
+the clip repeat option is not honored
+when selected the clip should be repeated when played
+plan a way to test this with mock audio file
+```
+
+## Assistant
+
+Tracing the repeat logic in `SongList.swift`; now checking `Song.clipIndex` and `PlaybackController` for the root cause.
+
+Comparing with the Objective-C original; next checking that the Swift timer that drives play modes actually starts.
+
+Found the likely cause. Checking one more caller before editing.
+
+Building to check the change compiles.
+
+I fixed the repeat bug in `aa/SongClips-swiftUI` and the app builds for the iPhone 17 simulator. I haven't run it yet, so repeat playback is still unverified. There's no test target yet; a plan for one is below.
+
+## Why repeat wasn't honored
+
+A 10-times-a-second timer decides when to repeat. It jumps back once the play time passes the end of the clip. Two things broke that:
+
+1. **The last clip never repeated (the main cause).** The last clip ends where the song ends. A Music library song stops just before that point, so the timer never sees the clip end and nothing repeats. A newly added song has only one clip, which is why repeat seemed to do nothing at all. Video and local files have an end-of-song handler that already loops, but Music library songs don't.
+2. **Tapping a clip in the clip list could repeat the wrong clip.** `ClipListView` jumps to the clip, then asks the player for the current time again. The Music player can still report the time from before the jump, so the old clip becomes the one that repeats.
+
+## Changes
+
+- [SongList.swift](SongClips-swiftUI/Model/SongList.swift): a clip that runs to the end of the song now counts as ending 0.3 s early (`songEndGuard`). Repeat and the other play modes now take effect before the player stops.
+- [ClipListView.swift](SongClips-swiftUI/UI/ClipListView.swift): removed the second time read. Setting `currentTime` already picks the right clip. I also deleted `establishClipForCurrentTime()`, which nothing else used.
+
+Nothing is committed.
+
+## How to test with a mock audio file
+
+1. **Make the audio in the test itself.** Use `AVAudioFile` to write a 6-second WAV to a temp folder, with a different tone in each 2-second section. Then no Music library, network or checked-in file is needed. If you want a fixed file you can also play by hand, `afconvert` can make one.
+2. **Load it as a song.** Use `SongList.shared.importSong(from:into:)` with JSON giving `source_url` (the temp file), `duration: 6` and three 2-second clips. That loads the song through AVPlayer, which works in the simulator.
+3. **Add a test target** (`SongClips-swiftUITests`, hosted in the app so the timer and player run). Each test calls `selectSong`, then `setPlayMode(.repeat)`, then `play()`. It records `reportedTime` and `reportedClipIndex` every 50 ms for about 6 s.
+4. **Test cases:**
+   - **Middle clip (2–4 s):** the time wraps back to about 2.0 at least twice, never goes past about 4.2, and the clip number stays 1.
+   - **Last clip (4–6 s), the bug case:** the time wraps back to about 4.0 and playback keeps going. The end-of-song handler should never fire, which shows the 0.3 s guard did the work rather than the backup handler. A small test-only counter in `playbackControllerDidReachEnd` can confirm this.
+   - **Single-clip song:** the whole song loops.
+   - **Picked from the clip list:** jump to clip 0 while playing clip 2, then check that clip 0 is the one that repeats.
+   - **Continue mode:** the time passes 4 s without wrapping, to make sure the change didn't affect other modes.
+5. **Faster check without audio:** use the same JSON with no `source_url`. The app then plays the song on a simulated clock, which tests the repeat logic quickly without AVPlayer.
+
+The simulator has no Music library, so it can't play a Music library song, and that's where the bug showed up. The 0.3 s guard doesn't depend on which player is used, so the mock-file test does cover it. Still, check one Music library song on your iPhone: select the last clip, turn on Repeat and let it play to the end.
+
+I can add the test target and the mock-audio helper if you want.
+
+*Time: 2m 23s · Cost: $0.9456 (input 38, output 13.0k, cache write 57.8k, cache read 1118.5k) · session $0.9456*
