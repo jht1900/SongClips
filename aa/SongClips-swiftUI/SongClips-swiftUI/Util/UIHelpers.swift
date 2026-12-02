@@ -72,6 +72,18 @@ struct ImageButtonStyle: ButtonStyle {
     }
 }
 
+/// Plain text button with a simple outline border.
+struct OutlineButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white, lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.5 : 1)
+    }
+}
+
 /// Two-line navigation title: song label over details.
 struct TitleView: View {
     let top: String

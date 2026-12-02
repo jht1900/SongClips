@@ -740,3 +740,48 @@ The change is in [PlayerView.swift](SongClips-swiftUI/UI/PlayerView.swift):
 The bar shows whenever you're in edit mode, even when the playback controls are hidden. In that case it sits at the very bottom of the screen.
 
 *Time: 35s · Cost: $0.3039 (input 14, output 2.1k, cache write 26.2k, cache read 260.8k) · session $0.3039*
+
+---
+
+## User (12/2/2026, 2:05:24 PM)
+
+```
+in aa/SongClips-swiftUI
+for edit clips label and buttons with
+remove use of custom icons
+use basic swiftui buttons and label
+```
+
+## Assistant
+
+The Edit Clips bar in [PlayerView.swift:316](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift#L316) now uses plain SwiftUI instead of the custom icons, and the app builds for the iOS Simulator with no errors. I haven't run it to check how the bar looks.
+
+- **Label:** the `txt_edit.png` image is now `Text("Edit")` in bold headline type, white so it shows on the dark bar.
+- **Buttons:** the split and merge image buttons are now `Button("Split")` and `Button("Merge")` with the standard `.bordered` style. They still call `splitAction` and `mergeAction`.
+- **Layout:** I added a little spacing and padding. The bar keeps its 320pt maximum width and its background, and its height now comes from the text and buttons.
+
+The image files (`split*.png`, `merge*.png`, `txt_edit.png`) are no longer used by this bar, but they're still in the project.
+
+*Time: 24s · Cost: $0.1997 (input 10, output 1.8k, cache write 16.5k, cache read 162.5k) · session $0.1997*
+
+---
+
+## User (12/2/2026, 2:07:53 PM)
+
+```
+give the edit buttons a simple border
+and have the row flush right
+```
+
+## Assistant
+
+Adding the outline style next to the existing button style in UIHelpers.
+
+The Split and Merge buttons now have a thin white outlined border, and the Edit row sits at the right end of the bar. The app builds for the iOS Simulator with no errors; I haven't looked at it running.
+
+- **Border:** I added a small button style, `OutlineButtonStyle`, in [UIHelpers.swift](aa/SongClips-swiftUI/SongClips-swiftUI/Util/UIHelpers.swift). It gives white text with a thin rounded outline and dims while pressed. Both buttons in [PlayerView.swift:316](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift#L316) use it instead of `.bordered`.
+- **Flush right:** I moved the `Spacer` before the "Edit" label, so the label and buttons push to the right.
+
+The bar is still capped at 320pt wide and centered. On a phone that's the whole width, so the row ends at the right edge of the screen. On an iPad it only reaches the right side of that centered 320pt area. If you want it at the screen's right edge there too, I can remove the 320pt limit.
+
+*Time: 24s · Cost: $0.0872 (input 10, output 1.8k, cache write 2.4k, cache read 156.0k) · session $0.2869*
