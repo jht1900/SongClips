@@ -74,3 +74,9 @@ in aa/SongClips-swiftUI
 rename scheme name SongClips4 to SongClips
 
 rename target and app name SongClips4 to SongClips
+
+0.9
+
+explain use of git mv
+
+git mv aa/SongClips-swiftUI aa/SongClips-swiftUI-b2026-12-02

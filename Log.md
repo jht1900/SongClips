@@ -448,3 +448,50 @@ Now that the SwiftUI app uses the bundle ID `com.j4u2.SongClips`, it will replac
 These edits aren't staged or committed.
 
 *Time: 37s · Cost: $0.1284 (input 10, output 2.3k, cache write 3.5k, cache read 271.7k) · session $1.4908*
+
+---
+
+## User (12/2/2026, 11:53:17 AM)
+
+```
+explain use of git mv
+```
+
+## Assistant
+
+`git mv` renames or moves a file and records the change in git's staging area in the same step.
+
+```sh
+git mv old/path new/path
+```
+
+It does the same as these three commands:
+
+```sh
+mv old/path new/path
+git rm old/path
+git add new/path
+```
+
+**What it does and doesn't do**
+
+- Git has no special "rename" record. A commit just holds a snapshot of files. When you run `git log`, `git diff` or `git show`, git compares the old and new snapshots. If a deleted file and an added file have mostly the same content (50% by default), git reports it as a rename. That means a plain `mv` followed by `git add -A` gives exactly the same history as `git mv`.
+- The real benefit is convenience. You can't forget to stage the deletion, and the rename shows up in `git status` straight away as `renamed: a -> b`.
+- If you rename a file and also change a lot of its contents in the same commit, git may not recognise the rename. It then shows a delete and an add. It's safer to rename in one commit and edit in the next.
+
+**Your repo:** in your commit `5a5f13d` ("0.8 rename scheme SongClips"), git recognised the scheme rename even though the file was also edited:
+
+```
+.../{SongClips4.xcscheme => SongClips.xcscheme} | 16 ++++----
+```
+
+**Useful related commands**
+
+- `git log --follow -- path/to/file` shows a file's history from before it was renamed.
+- `git mv -n a b` is a dry run that shows what would happen.
+- `git mv -f a b` overwrites `b` if it already exists.
+- `git mv Foo.swift foo.swift` changes only the case of a name. This matters on macOS, where the file system ignores case. A plain `mv` there often isn't picked up as a change, but `git mv` records it correctly.
+
+**Xcode note:** when you rename a target, scheme or folder from inside Xcode, Xcode does the rename on disk and updates `project.pbxproj`. Git then sees it as a rename when you stage it. If you use `git mv` in the terminal on files Xcode tracks, you also have to fix the references in `project.pbxproj`. Otherwise Xcode will show those files in red as missing.
+
+*Time: 12s · Cost: $0.1746 (input 6, output 1.1k, cache write 17.0k, cache read 87.5k) · session $0.1746*
