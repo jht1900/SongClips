@@ -785,3 +785,85 @@ The Split and Merge buttons now have a thin white outlined border, and the Edit 
 The bar is still capped at 320pt wide and centered. On a phone that's the whole width, so the row ends at the right edge of the screen. On an iPad it only reaches the right side of that centered 320pt area. If you want it at the screen's right edge there too, I can remove the 320pt limit.
 
 *Time: 24s · Cost: $0.0872 (input 10, output 1.8k, cache write 2.4k, cache read 156.0k) · session $0.2869*
+
+---
+
+## User (12/2/2026, 2:15:03 PM)
+
+```
+in aa/SongClips-swiftUI
+what is guesture to add photo to clip
+```
+
+## Assistant
+
+There's no gesture for it. You add a photo through buttons in edit mode:
+
+1. On the player screen, tap the **clip button** (`clip.png`, the right-most button in the transport bar) to turn on edit mode. See [PlayerView.swift:213](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift#L213).
+2. An "add image" panel appears under the notes editor with two choices ([PlayerView.swift:295-306](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift#L295-L306)):
+   - **lib**: a `PhotosPicker` that opens the photo library. The chosen photo goes through `loadPhoto(_:into:)` and is saved to the current clip.
+   - **cam**: `CameraPicker`, which takes a new photo. It only shows when a camera is available, so you won't see it in the Simulator.
+
+Two things to know:
+- The photo panel is hidden when the song is a video (`if !songList.isVideo`).
+- Tapping the background image ([PlayerView.swift:174](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift#L174), `clickImageAction`) doesn't add a photo. It shows or hides the UI and opens the clip's `linkRef` or `webRef` if it has one.
+
+If you want a gesture shortcut, such as a long-press on the image that opens the photo picker, I can add one.
+
+*Time: 19s · Cost: $0.2725 (input 18, output 1.7k, cache write 21.4k, cache read 334.8k) · session $0.2725*
+
+---
+
+## User (12/2/2026, 2:23:23 PM)
+
+```
+as show in this screenshot screenshots/2026-12-02-no-add-image-button.png
+button with image txt_add_img.png is not visiable
+replace all use of resource images with basic buttons
+using sf symbols or just simple text
+ie. replace all uses of bundleImage
+```
+
+## Assistant
+
+Now building to check it compiles.
+
+I fixed the missing image row and replaced every `bundleImage` use with SF Symbols or plain text. The app builds for the iOS Simulator, but I haven't run it, so I haven't seen the new layout on screen.
+
+**Why the add-image row was missing:** the problem wasn't the image file. The whole row was hidden by `if !songList.isVideo`, and `SongList.isVideo` is really "is this song using AVPlayer". That's true for any song played from a file URL, which includes your mock tone songs, so the row never appeared. It now checks the song itself (`song?.isVideo != true`), so the row only hides for songs that really are videos.
+
+**What replaced the bundle images:**
+
+| Where | Before | Now |
+|---|---|---|
+| Transport bar | `loop` / `prev` / `play` / `paus` / `next` / `clip` PNGs | SF Symbols `repeat`, `backward.end.fill`, `play.fill` / `pause.fill`, `forward.end.fill`, `paperclip` (becomes `paperclip.circle.fill` while editing) |
+| Edit panel | `txt_add_text.png` | Text "Add text:" |
+| Edit panel | `txt_add_img.png`, `lib.png`, `cam.png` | Text "Add image:" plus outline buttons **Library** and **Camera** (Camera still only shows on a real device) |
+| Song list toolbar | `icon_48.png` | SF Symbol `music.note.list` |
+
+In [UIHelpers.swift](SongClips-swiftUI/Util/UIHelpers.swift) I removed `bundleImage` and `ImageButtonStyle`. A new `IconButtonStyle` draws the symbols in white and dims them while pressed. The Library and Camera buttons use the existing `OutlineButtonStyle`, so they match Split and Merge.
+
+`Default.png` and `no_artwork.png` are still loaded with `UIImage(named:)` in `PlayerView.backImage`. They're background placeholders, not buttons, so I left them alone; I can replace those too if you want.
+
+*Time: 1m 53s · Cost: $0.3046 (input 20, output 5.4k, cache write 13.4k, cache read 448.3k) · session $0.5771*
+
+---
+
+## User (12/2/2026, 2:31:12 PM)
+
+```
+as show in screenshots/2026-12-02-library-button-clipped.jpg
+Library and Camera labels are clipped
+make button text appear on one line without clipping
+```
+
+## Assistant
+
+I changed the outline buttons so their text always stays on one line. It builds, but I haven't run it on a phone screen, so I haven't seen the Library and Camera buttons myself.
+
+- **The buttons** ([UIHelpers.swift](SongClips-swiftUI/Util/UIHelpers.swift)): `OutlineButtonStyle` now uses `.lineLimit(1).fixedSize()`, so the buttons always take the width their label needs and never break the text across lines. I also reduced the side padding inside the outline from 14 to 12 so they take a little less room.
+- **The row** ([PlayerView.swift](SongClips-swiftUI/UI/PlayerView.swift)): the gap between items is now 10 instead of 16. On a narrow screen the "Add image:" caption shrinks (down to 60% of its size) instead of the buttons getting squeezed.
+
+Split and Merge use the same button style, so they also get the one-line text and the slightly smaller padding.
+
+*Time: 22s · Cost: $0.1118 (input 10, output 1.7k, cache write 3.9k, cache read 235.5k) · session $0.6889*

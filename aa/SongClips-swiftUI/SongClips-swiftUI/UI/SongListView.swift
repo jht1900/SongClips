@@ -71,10 +71,7 @@ struct SongListView: View {
                 Button {
                     showOptions = true
                 } label: {
-                    bundleImage("icon_48.png")
-                        .resizable()
-                        .frame(width: 32, height: 32)
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                    Image(systemName: "music.note.list")
                 }
                 .confirmationDialog("Options", isPresented: $showOptions, titleVisibility: .hidden) {
                     Button("SongClips Website") { openInBrowser(AppConfig.webSite) }

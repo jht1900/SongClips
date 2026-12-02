@@ -120,3 +120,18 @@ use basic swiftui buttons and label
 
 give the edit buttons a simple border
 and have the row flush right
+
+0.17
+
+in aa/SongClips-swiftUI
+what is guesture to add photo to clip
+
+as show in this screenshot screenshots/2026-12-02-no-add-image-button.png
+button with image txt_add_img.png is not visiable
+replace all use of resource images with basic buttons
+using sf symbols or just simple text
+ie. replace all uses of bundleImage
+
+as show in screenshots/2026-12-02-library-button-clipped.jpg
+Library and Camera labels are clipped
+make button text appear on one line without clipping

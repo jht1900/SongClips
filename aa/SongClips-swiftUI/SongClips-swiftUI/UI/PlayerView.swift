@@ -197,21 +197,22 @@ struct PlayerView: View {
     private var controlsBar: some View {
         VStack(spacing: 4) {
             HStack(spacing: 0) {
-                Button { showPlayMode = true } label: {}
-                    .buttonStyle(ImageButtonStyle(normal: "loop.png", pressed: "loop_hi.png"))
+                Button { showPlayMode = true } label: { Image(systemName: "repeat") }
+                    .buttonStyle(IconButtonStyle())
                     .popover(isPresented: $showPlayMode) {
                         PlayModeView { showPlayMode = false }
                             .presentationCompactAdaptation(.popover)
                     }
-                Button(action: previousClipAction) {}
-                    .buttonStyle(ImageButtonStyle(normal: "prev.png", pressed: "prev_hi.png"))
-                Button { songList.togglePlayPause() } label: {}
-                    .buttonStyle(
-                        ImageButtonStyle(normal: songList.playing ? "paus.png" : "play.png", pressed: "play_hi.png"))
-                Button(action: nextClipAction) {}
-                    .buttonStyle(ImageButtonStyle(normal: "next.png", pressed: "next_hi.png"))
-                Button(action: toggleEditMode) {}
-                    .buttonStyle(ImageButtonStyle(normal: "clip.png", pressed: "clip_hi.png"))
+                Button(action: previousClipAction) { Image(systemName: "backward.end.fill") }
+                    .buttonStyle(IconButtonStyle())
+                Button { songList.togglePlayPause() } label: {
+                    Image(systemName: songList.playing ? "pause.fill" : "play.fill")
+                }
+                .buttonStyle(IconButtonStyle())
+                Button(action: nextClipAction) { Image(systemName: "forward.end.fill") }
+                    .buttonStyle(IconButtonStyle())
+                Button(action: toggleEditMode) { Image(systemName: editMode ? "paperclip.circle.fill" : "paperclip") }
+                    .buttonStyle(IconButtonStyle())
             }
 
             Slider(value: scrubBinding, in: 0...1) { editing in
@@ -276,9 +277,9 @@ struct PlayerView: View {
     private var editPanels: some View {
         VStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                bundleImage("txt_add_text.png")
-                    .resizable()
-                    .frame(width: 80, height: 20)
+                Text("Add text:")
+                    .font(.headline)
+                    .foregroundStyle(.white)
                 TextEditor(text: $notesDraft)
                     .font(.custom("Helvetica-Bold", size: 17))
                     .foregroundStyle(.black)
@@ -292,20 +293,30 @@ struct PlayerView: View {
             .frame(maxWidth: .infinity)
             .background(Color.controlBar.opacity(0.7))
 
-            if !songList.isVideo {
-                HStack(spacing: 0) {
-                    bundleImage("txt_add_img.png").resizable().frame(width: 64, height: 50)
+            // A song that is itself a video has no clip images.
+            if song?.isVideo != true {
+                HStack(spacing: 10) {
+                    // Buttons keep their full width; the caption shrinks first on narrow screens.
+                    Text("Add image:")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     PhotosPicker(selection: $photoItem, matching: .images) {
-                        bundleImage("lib.png").resizable().frame(width: 128, height: 50)
+                        Label("Library", systemImage: "photo.on.rectangle")
                     }
+                    .buttonStyle(OutlineButtonStyle())
                     if CameraPicker.isAvailable {
-                        Button { showCamera = true } label: {}
-                            .buttonStyle(ImageButtonStyle(normal: "cam.png", pressed: "cam_hi.png"))
-                            .frame(width: 128)
+                        Button { showCamera = true } label: {
+                            Label("Camera", systemImage: "camera")
+                        }
+                        .buttonStyle(OutlineButtonStyle())
                     }
                     Spacer(minLength: 0)
                 }
-                .frame(maxWidth: 320)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
                 .background(Color.controlBar.opacity(0.7))
             }
@@ -316,7 +327,7 @@ struct PlayerView: View {
     private var editClipsBar: some View {
         HStack(spacing: 16) {
             Spacer(minLength: 0)
-            Text("Edit")
+            Text("Edit clip:")
                 .font(.headline)
                 .foregroundStyle(.white)
             Button("Split", action: splitAction)
