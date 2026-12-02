@@ -139,3 +139,7 @@ private struct InfoRow: View {
         .contentShape(Rectangle())
     }
 }
+
+#Preview {
+    MockPreview { NavigationStack { InfoView() } }
+}

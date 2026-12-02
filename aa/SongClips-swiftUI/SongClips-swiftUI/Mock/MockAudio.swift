@@ -1,8 +1,8 @@
 //
 //  MockAudio.swift
-//  SongClips-swiftUITests
+//  SongClips-swiftUI
 //
-//  Writes short tone files for playback tests, so tests need no Music library,
+//  Writes short tone files for tests, previews and the simulator, so they need no Music library,
 //  network or checked-in media.
 //
 

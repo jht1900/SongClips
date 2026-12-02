@@ -98,3 +98,8 @@ plan a way to test this with mock audio file
 0.13
 
 add the test target and the mock-audio
+
+0.14
+
+in aa/SongClips-swiftUI
+use mock code to allow for SwiftUI preview in Xcode and simulator

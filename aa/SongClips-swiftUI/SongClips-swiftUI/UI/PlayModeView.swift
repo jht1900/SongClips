@@ -46,3 +46,7 @@ struct PlayModeView: View {
         }
     }
 }
+
+#Preview {
+    MockPreview { PlayModeView {} }
+}

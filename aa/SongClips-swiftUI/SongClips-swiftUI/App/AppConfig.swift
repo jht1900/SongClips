@@ -41,6 +41,14 @@ enum DefaultsKey {
     static let songPlayMode = "kSongPlayModeKey"
 }
 
+/// Where settings are kept. Mock mode uses its own suite so the user's settings are untouched.
+enum AppDefaults {
+    static let mockSuiteName = "SongClipsMock"
+
+    static let store: UserDefaults =
+        MockMode.isEnabled ? UserDefaults(suiteName: mockSuiteName) ?? .standard : .standard
+}
+
 /// On-disk file names. These must not change: existing user data depends on them.
 enum StoreFile {
     static let appPlist = "app.plist"

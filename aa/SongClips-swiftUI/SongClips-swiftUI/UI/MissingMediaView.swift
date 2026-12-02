@@ -59,3 +59,7 @@ struct MissingMediaView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
+
+#Preview {
+    MissingMediaView(song: MockSongs.missingSong) {}
+}

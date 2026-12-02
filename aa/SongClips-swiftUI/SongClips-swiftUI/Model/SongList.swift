@@ -127,7 +127,7 @@ final class SongList {
     private var now: TimeInterval { Date.timeIntervalSinceReferenceDate }
 
     private init() {
-        if UserDefaults.standard.bool(forKey: DefaultsKey.playerTypePreference) {
+        if AppDefaults.store.bool(forKey: DefaultsKey.playerTypePreference) {
             musicPlayer = .systemMusicPlayer
             if musicPlayer.nowPlayingItem != nil { musicPlayer.repeatMode = .none }
         } else {
@@ -185,7 +185,7 @@ final class SongList {
 
     private func saveTimeToPrefs(_ time: TimeInterval) {
         lastCurrentPlayTimeSync = time
-        let defaults = UserDefaults.standard
+        let defaults = AppDefaults.store
         defaults.set(time, forKey: DefaultsKey.songCurrentTime)
         defaults.set(playMode.rawValue, forKey: DefaultsKey.songPlayMode)
         userDefaultsSyncNeeded = true
@@ -202,18 +202,18 @@ final class SongList {
     }
 
     private func clearRememberedSettings() {
-        UserDefaults.standard.removeObject(forKey: DefaultsKey.songCurrentTime)
+        AppDefaults.store.removeObject(forKey: DefaultsKey.songCurrentTime)
         userDefaultsSyncNeeded = true
         clipStartTime = 0
     }
 
     private func rememberCurrentSongIndex() {
-        UserDefaults.standard.set(currentSongIndex, forKey: DefaultsKey.songCurrentIndex)
+        AppDefaults.store.set(currentSongIndex, forKey: DefaultsKey.songCurrentIndex)
         userDefaultsSyncNeeded = true
     }
 
     private func resumeSongSettings() {
-        let defaults = UserDefaults.standard
+        let defaults = AppDefaults.store
         let index = defaults.integer(forKey: DefaultsKey.songCurrentIndex)
         let time = defaults.double(forKey: DefaultsKey.songCurrentTime)
         var mode = ClipPlayMode(rawValue: defaults.integer(forKey: DefaultsKey.songPlayMode)) ?? .none
@@ -552,7 +552,7 @@ final class SongList {
     /// Change the play mode. It is remembered across launches.
     func setPlayMode(_ mode: ClipPlayMode) {
         applyPlayMode(mode)
-        UserDefaults.standard.set(mode.rawValue, forKey: DefaultsKey.songPlayMode)
+        AppDefaults.store.set(mode.rawValue, forKey: DefaultsKey.songPlayMode)
         userDefaultsSyncNeeded = true
     }
 

@@ -505,3 +505,11 @@ struct PlayerView: View {
         songList.play()
     }
 }
+
+#Preview("Tones (AVPlayer)") {
+    MockPreview(song: 0) { NavigationStack { PlayerView() } }
+}
+
+#Preview("No media (clock)") {
+    MockPreview(song: 1) { NavigationStack { PlayerView() } }
+}

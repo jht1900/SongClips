@@ -15,7 +15,11 @@ struct SongClipsApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        SongList.shared.resumeFromDisk()
+        if MockMode.isEnabled {
+            MockSongs.install()
+        } else {
+            SongList.shared.resumeFromDisk()
+        }
     }
 
     var body: some Scene {
@@ -39,7 +43,7 @@ struct SongClipsApp: App {
 
     /// Ask for Music library access on first launch, then find the songs' media.
     private func requestMusicLibraryAccess() async {
-        guard MPMediaLibrary.authorizationStatus() == .notDetermined else { return }
+        guard !MockMode.isEnabled, MPMediaLibrary.authorizationStatus() == .notDetermined else { return }
         let status = await withCheckedContinuation { continuation in
             MPMediaLibrary.requestAuthorization { @Sendable status in
                 continuation.resume(returning: status)
@@ -86,4 +90,8 @@ struct RootView: View {
             if let message = alert.message { Text(message) }
         }
     }
+}
+
+#Preview("Whole app") {
+    MockPreview { RootView() }
 }

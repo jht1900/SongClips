@@ -155,3 +155,7 @@ private struct SongRow: View {
         .contentShape(Rectangle())
     }
 }
+
+#Preview {
+    MockPreview { NavigationStack { SongListView() } }
+}

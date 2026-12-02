@@ -662,3 +662,53 @@ xcodebuild test -project SongClips-swiftUI.xcodeproj -scheme SongClips-swiftUI \
 Keep `-collect-test-diagnostics never`. Without it, a failing run spends up to 10 minutes collecting simulator logs.
 
 *Time: 16m 20s · Cost: $0.9955 (input 34, output 20.6k, cache write 33.1k, cache read 1588.7k) · session $1.9411*
+
+---
+
+## User (12/2/2026, 1:47:18 PM)
+
+```
+in aa/SongClips-swiftUI
+use mock code to allow for SwiftUI preview in Xcode and simulator
+```
+
+## Assistant
+
+Reviewed the app code. The plan: add a mock mode with sample songs kept in a throwaway folder, turned on in previews and by a simulator launch argument. I'll also add `#Preview`s to the screens.
+
+Moving MockAudio into the app so previews, simulator and tests share it, then writing the mock songs.
+
+Now the storage folder, the defaults store, and the app entry point.
+
+Adding `#Preview`s to the screens.
+
+Now the scheme's launch argument, then a build.
+
+Build showed no errors. Running the existing tests on the booted simulator; they now run in mock mode too.
+
+Build and tests pass. Launching in the simulator to check the mock songs show up.
+
+I added a mock mode to `aa/SongClips-swiftUI`. It gives Xcode previews and the simulator three sample songs, so neither needs a Music library. The app builds, the 6 existing tests pass, and the simulator launches with the sample songs in the song list. I haven't opened the previews in Xcode's canvas, so check those there. Nothing is committed.
+
+**The sample songs** ([Mock/MockSongs.swift](SongClips-swiftUI/Mock/MockSongs.swift))
+- **Tone Study:** 4 clips of 6 seconds each, played from a generated audio file. Each clip has its own pitch, so you can hear the clip changes and the repeat mode.
+- **Morning Practice:** 5 clips with no audio; they play on the app's built-in timer.
+- **Long Form Lecture:** 12 clips with notes, also on the timer.
+- Some clips get a colored, numbered picture so the clip images show.
+- On each launch the songs are rebuilt from scratch.
+
+**Your real data isn't touched**
+- Mock songs are saved in `Library/Caches/SongClipsMock/` instead of `Library/Private Documents/` ([Storage.swift](SongClips-swiftUI/Util/Storage.swift)).
+- Settings go into a separate "SongClipsMock" settings store ([AppConfig.swift](SongClips-swiftUI/App/AppConfig.swift), [SongList.swift](SongClips-swiftUI/Model/SongList.swift)). That covers the current song, play position and repeat mode.
+
+**When mock mode is on**
+- **Xcode previews:** always.
+- **Simulator:** when the app is started with `-mockSongs YES`. I added that argument to the shared scheme and left it turned on. On a real device it is ignored, so you always get your real songs there. To see your own songs in the simulator, untick it under Edit Scheme → Run → Arguments.
+- In mock mode the app doesn't ask for Music library access ([SongClipsApp.swift](SongClips-swiftUI/App/SongClipsApp.swift)).
+- The test target shares the scheme's launch arguments, so the tests now run in mock mode too. That keeps them away from your real songs as well.
+
+**Previews:** I added `#Preview`s for the whole app, the song list, the player (one with the tone song, one with a no-audio song), the clip list, Info, the repeat-mode picker and the missing-media screen. They use a small wrapper, `MockPreview(song:)`, that loads the sample songs and picks one. In previews, the player's auto-play is turned off so the controls stay visible.
+
+I also moved `MockAudio.swift` out of the test target and into the app, at `SongClips-swiftUI/Mock/`, so previews, the simulator and the tests all use the same file.
+
+*Time: 3m 18s · Cost: $1.4077 (input 34, output 16.3k, cache write 99.5k, cache read 1427.7k) · session $1.4077*

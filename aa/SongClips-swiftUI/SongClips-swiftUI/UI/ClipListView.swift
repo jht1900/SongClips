@@ -125,3 +125,7 @@ private struct ClipPositionText: View {
         Text(Format.duration(max(SongList.shared.reportedTime - clip.startTime, 0)))
     }
 }
+
+#Preview {
+    MockPreview(song: 2) { NavigationStack { ClipListView() } }
+}
