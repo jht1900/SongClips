@@ -595,3 +595,70 @@ The simulator has no Music library, so it can't play a Music library song, and t
 I can add the test target and the mock-audio helper if you want.
 
 *Time: 2m 23s · Cost: $0.9456 (input 38, output 13.0k, cache write 57.8k, cache read 1118.5k) · session $0.9456*
+
+---
+
+## User (12/2/2026, 12:55:33 PM)
+
+```
+add the test target and the mock-audio
+```
+
+## Assistant
+
+Adding a hosted unit test target to the project. First checking how the project file is structured.
+
+The project uses folder-synced groups, so a new test folder only needs a target entry. Next, how a JSON-imported song gets its playable URL:
+
+I'll write the test files and add the target. First, checking a few details the tests depend on:
+
+Adding two small read-only hooks to the app so tests can wait for the player and count end-of-media events:
+
+Writing the mock-audio helper and the tests.
+
+Now adding the test target to the project file and a shared scheme that runs it.
+
+The test run is taking over 10 minutes, which suggests something is stuck (possibly the host app waiting on a Music library permission prompt). Checking:
+
+It failed early and is now collecting simulator diagnostics (that's the slow part). Stopping it and reading the actual error:
+
+The tests did run. All 6 failed with the reported time stuck at 0, which means SongList's timer wasn't running in the test host. Checking the other failures:
+
+All 6 pass. To make sure the last-clip test would actually catch the original bug, I'll turn the 0.3 s guard off temporarily and run that test alone:
+
+I added a unit test target with generated mock audio, and all 6 tests pass on the iPhone 17 simulator (iOS 27) in about 30 seconds. Nothing is committed.
+
+## What the tests check
+
+Each test writes a short tone file, loads it as a song with clips and plays it for real. It then reads the reported play position every 50 ms.
+
+| Test | Checks |
+|---|---|
+| Middle clip (2–4 s), Repeat | Restarts at least twice and never goes past about 4.3 s or into the next clip |
+| **Last clip (4–6 s), Repeat** (the bug) | Restarts before the end of the file, and the end-of-file handler never runs |
+| Single-clip song, Repeat | The whole song loops |
+| Choosing a clip from the list while another plays | The chosen clip is the one that repeats |
+| Continue mode | Plays on past the clip end without jumping back |
+| Song with no media (simulated clock) | Repeat works without the audio player |
+
+The tests add their songs to the simulator app's song list and remove them afterwards. They also restore the original play mode and song.
+
+**Does the last-clip test catch the bug?** I turned the fix off and ran it, and it failed as it should. One limit: video and local-file songs loop by themselves when they reach the end, so without the fix the clip still loops in the test. The test catches the bug by checking that the end-of-file handler never ran. Music library songs have no such handler, which is why they stopped. The simulator has no Music library, so trying one Music library song on your iPhone is still worthwhile.
+
+## Files
+- [MockAudio.swift](SongClips-swiftUITests/MockAudio.swift): writes a tone file with a different pitch for each clip, plus the song description used to import it.
+- [PlayModeRepeatTests.swift](SongClips-swiftUITests/PlayModeRepeatTests.swift): the 6 tests and a small helper that sets up, plays and cleans up.
+- `project.pbxproj`: adds the `SongClips-swiftUITests` target. The `.xcscheme` file is a new shared scheme so ⌘U and the command line run the tests.
+
+## Small changes to the app
+- `SongList.startUpdateTimer()`: split out of `becomeActive()`. The first test run showed the app doesn't become active when launched for testing, so the timer that drives Repeat never started and every test failed. The tests now start it directly.
+- `SongList.reachedEndCount` and `PlaybackController.isReady`: read-only values so a test can count end-of-file events and wait until the player has loaded.
+
+To run from the command line:
+```
+xcodebuild test -project SongClips-swiftUI.xcodeproj -scheme SongClips-swiftUI \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -collect-test-diagnostics never
+```
+Keep `-collect-test-diagnostics never`. Without it, a failing run spends up to 10 minutes collecting simulator logs.
+
+*Time: 16m 20s · Cost: $0.9955 (input 34, output 20.6k, cache write 33.1k, cache read 1588.7k) · session $1.9411*

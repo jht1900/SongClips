@@ -79,6 +79,9 @@ final class PlaybackController {
         (player?.rate ?? 0) != 0
     }
 
+    /// True once the item has loaded and can play.
+    var isReady: Bool { readyToPlay }
+
     /// Setting a rate on a paused player starts it playing.
     var rate: Float {
         get { player?.rate ?? 0 }

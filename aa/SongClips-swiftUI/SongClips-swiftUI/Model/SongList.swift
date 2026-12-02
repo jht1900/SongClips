@@ -120,6 +120,10 @@ final class SongList {
     @ObservationIgnored private var speedShiftStartTime: TimeInterval = 0
     @ObservationIgnored private var speedShiftIndex = 0
 
+    /// How many times AVPlayer media played to its end. Tests use it to tell
+    /// whether a play mode acted before the media ran out.
+    @ObservationIgnored private(set) var reachedEndCount = 0
+
     private var now: TimeInterval { Date.timeIntervalSinceReferenceDate }
 
     private init() {
@@ -165,6 +169,12 @@ final class SongList {
     /// The app is in the foreground: restore the song and position, and start the timer.
     func becomeActive() {
         resumeSongSettings()
+        startUpdateTimer()
+    }
+
+    /// Start the timer that publishes the play position and applies the play mode.
+    /// Tests call this directly: a test host app does not always become active.
+    func startUpdateTimer() {
         updateTimer?.invalidate()
         updateTimer = Timer.scheduledTimer(withTimeInterval: Self.timerInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.reportCurrentTime() }
@@ -704,6 +714,7 @@ extension SongList: PlaybackControllerDelegate {
     func playbackController(_ controller: PlaybackController, seekCompletedAt time: TimeInterval) {}
 
     func playbackControllerDidReachEnd(_ controller: PlaybackController) {
+        reachedEndCount += 1
         seekIssuedDuringPlay = false
         switch playMode {
         case .repeat:
