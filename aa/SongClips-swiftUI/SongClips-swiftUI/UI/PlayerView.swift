@@ -243,6 +243,7 @@ struct PlayerView: View {
 
     /// Volume graph of the song, or of the current clip when editing, with the playback head.
     /// Hidden when the song's audio can't be read (streams, protected Music library items).
+    /// Dragging on it seeks, like the slider.
     @ViewBuilder
     private var waveformGraph: some View {
         let store = WaveformStore.shared
@@ -252,7 +253,8 @@ struct PlayerView: View {
                 waveform: store.waveform(for: song),
                 range: range,
                 playhead: scrubPosition,
-                clipStarts: song.clips.map(\.startTime)
+                clipStarts: song.clips.map(\.startTime),
+                onScrub: graphScrubbed
             )
             .padding(.horizontal, 14)
         }
@@ -391,6 +393,13 @@ struct PlayerView: View {
         songList.currentTime = target
         songList.isTracking = false
         scrubbing = false
+    }
+
+    /// A drag on the volume graph: the same seek as the slider.
+    private func graphScrubbed(to position: Double, ended: Bool) {
+        if !scrubbing { scrubEditingChanged(true) }
+        scrubValue = position
+        if ended { scrubEditingChanged(false) }
     }
 
     // MARK: Actions

@@ -1042,3 +1042,32 @@ To look at it yourself, open the `Waveform` preview in WaveformView.swift or the
 I left out dragging on the graph to seek, which the plan marked optional. Tell me if you want it.
 
 *Time: 13m 36s · Cost: $0.8416 (input 42, output 17.1k, cache write 24.5k, cache read 1520.3k) · session $1.3839*
+
+---
+
+## User (12/2/2026, 3:04:31 PM)
+
+```
+add dragging on the graph to seek
+```
+
+## Assistant
+
+Next I'll make the preview draggable so you can try the gesture in Xcode, then build and run the tests.
+
+The 7 tests that ran passed, but the overall run reported failure and the count dropped from 10 to 7. Looking at why.
+
+The failures are in the timing-based playback tests, which my drag change doesn't touch, and they all passed an hour ago. Running that suite again to see whether they're flaky.
+
+You can now drag on the volume graph to seek. Touch or drag anywhere on it and the red playback head jumps to that spot; the player seeks when you lift your finger. It works the same as dragging the slider, and the slider follows along. In edit mode the graph is zoomed to the current clip, so a drag seeks within that clip. That makes it easy to place the head before tapping Split.
+
+- [WaveformView.swift](aa/SongClips-swiftUI/SongClips-swiftUI/UI/WaveformView.swift) has a new optional `onScrub` callback that reports the drag position, from 0 to 1, and when the drag ends. The `Waveform` preview's top graph is draggable, so you can try it in Xcode.
+- In [PlayerView.swift](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift), the new `graphScrubbed` function passes the drag to `scrubEditingChanged`, the same function the slider uses.
+
+I haven't tried the drag in the running app, only checked that it builds.
+
+The first full test run after the change had 5 failures, all in the timing-based playback tests in `PlayModeRepeatTests.swift`. The same code then passed all 10 tests twice in a row. Those tests read the play position from real playback over a few seconds, so I think a busy simulator made them fail. The drag change doesn't touch playback. If the failures keep coming back, they're worth a closer look.
+
+I haven't committed anything. `TmpRenderTests.swift` is still deleted in the working tree and that deletion isn't committed yet, so include it in your next commit.
+
+*Time: 5m 55s · Cost: $0.2432 (input 14, output 3.8k, cache write 6.2k, cache read 588.6k) · session $1.6271*

@@ -3,7 +3,7 @@
 //  SongClips-swiftUI
 //
 //  A volume graph of part of a song, with ticks at clip boundaries
-//  and a playback head line at the current position.
+//  and a playback head line at the current position. Dragging on it moves the playback head.
 //
 
 import SwiftUI
@@ -17,6 +17,8 @@ struct WaveformView: View {
     let playhead: Double
     /// Song times where clips start.
     var clipStarts: [TimeInterval] = []
+    /// Called while dragging with the position under the finger, 0...1, and `true` when the drag ends.
+    var onScrub: ((Double, Bool) -> Void)?
 
     /// Width of one bar and the gap after it, in points.
     private let barWidth: CGFloat = 2
@@ -63,15 +65,38 @@ struct WaveformView: View {
             context.fill(Path(head), with: .color(.red))
         }
         .frame(height: 40)
+        .contentShape(Rectangle())
+        .overlay {
+            if let onScrub {
+                GeometryReader { geometry in
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { onScrub(position(of: $0.location, in: geometry.size), false) }
+                                .onEnded { onScrub(position(of: $0.location, in: geometry.size), true) }
+                        )
+                }
+            }
+        }
         .accessibilityHidden(true)
+    }
+
+    private func position(of point: CGPoint, in size: CGSize) -> Double {
+        guard size.width > 0 else { return 0 }
+        return min(max(Double(point.x / size.width), 0), 1)
     }
 }
 
 #Preview("Waveform") {
+    @Previewable @State var head = 0.3
     let levels = (0..<400).map { i in Float(0.3 + 0.7 * abs(sin(Double(i) / 23))) }
     let waveform = Waveform(source: "preview", duration: 20, levels: levels)
     VStack(spacing: 20) {
-        WaveformView(waveform: waveform, range: 0...20, playhead: 0.3, clipStarts: [0, 5, 12])
+        // Drag on this one to move its playback head.
+        WaveformView(waveform: waveform, range: 0...20, playhead: head, clipStarts: [0, 5, 12]) { position, _ in
+            head = position
+        }
         WaveformView(waveform: waveform, range: 5...12, playhead: 0.6)
         WaveformView(waveform: nil, range: 0...20, playhead: 0.1)
     }
