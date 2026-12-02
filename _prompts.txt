@@ -152,3 +152,7 @@ Clip boundary ticks on the graph: yes
 
 add dragging on the graph to seek
 
+0.19
+
+>> on device not loop on clip
+>> timeline display not consistent
