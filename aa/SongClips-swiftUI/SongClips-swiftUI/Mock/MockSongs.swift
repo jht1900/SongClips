@@ -73,7 +73,7 @@ enum MockSongs {
         let audio: URL
         do {
             audio = try MockAudio.makeToneFile(
-                named: "mock-tones", duration: durations.reduce(0, +), sections: durations.count)
+                named: "mock-tones", duration: durations.reduce(0, +), sections: durations.count, rampUp: true)
         } catch {
             appLog.error("Mock tone file failed: \(error.localizedDescription, privacy: .public)")
             return

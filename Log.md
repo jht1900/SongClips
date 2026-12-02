@@ -867,3 +867,96 @@ I changed the outline buttons so their text always stays on one line. It builds,
 Split and Merge use the same button style, so they also get the one-line text and the slightly smaller padding.
 
 *Time: 22s · Cost: $0.1118 (input 10, output 1.7k, cache write 3.9k, cache read 235.5k) · session $0.6889*
+
+---
+
+## User (12/2/2026, 2:43:38 PM)
+
+```
+in aa/SongClips-swiftUI
+plan new feature to show graph of the sound samples volume
+with a playback head line marking current position
+```
+
+## Assistant
+
+I've read the playback code and have enough to write the plan. Here it is.
+
+# Plan: volume graph with a playback head (aa/SongClips-swiftUI)
+
+## What the code does now
+- [SongList.swift:229-255](aa/SongClips-swiftUI/SongClips-swiftUI/Model/SongList.swift#L229-L255) plays a song in one of two ways:
+  - **AVPlayer** when `song.url` is set. This covers video, downloaded files, streams and the mock tone songs.
+  - **MPMusicPlayerController** for songs from the Music library.
+- Neither player gives access to the audio samples, so the graph has to decode the file separately with `AVAssetReader`.
+- `songList.reportedTime` updates every 0.1 s ([SongList.swift:50](aa/SongClips-swiftUI/SongClips-swiftUI/Model/SongList.swift#L50)). That is often enough to move the playback head line.
+- [PlayerView.swift:348](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift#L348) `scrubPosition` already gives the head position from 0 to 1, for the whole song or for the current clip in edit mode. The graph can reuse it as-is.
+
+## Where the audio comes from
+| Song source | URL to read | Graph? |
+|---|---|---|
+| Downloaded file (`partialPath`) | `song.url` (file) | Yes |
+| Mock tone songs | `song.url` (file in tmp) | Yes. Good for tests and previews |
+| Music library, owned and not DRM | `mediaItem.assetURL` | Yes |
+| Apple Music, DRM or cloud-only | `assetURL` is nil | No. Hide the graph |
+| Remote stream (`sourceStream`, http) | can't read the samples | No. Hide the graph |
+| Video | audio track of `song.url` | Yes (optional) |
+
+## Design
+
+**1. `Model/Waveform.swift` (new)**
+- `struct Waveform { let levels: [Float]; let duration: TimeInterval }`.
+- `levels` holds values from 0 to 1, one per bin: about 20 bins per second, capped around 8,000 bins.
+- `static func analyze(url:) async throws -> Waveform`:
+  - Opens the file with `AVAssetReader` and `AVAssetReaderTrackOutput`, converting to mono 32-bit float PCM.
+  - Reads the samples in chunks and keeps a **peak** and an **RMS** value per bin. RMS shows loudness better; peak looks like a classic waveform. I'd store RMS and pick one when drawing.
+  - Scales the levels so the loudest bin is 1, so quiet tracks still show up.
+  - Runs off the main thread and checks `Task.isCancelled`.
+
+**2. Cache: `WaveformStore` (new, `@Observable`, one shared instance)**
+- `func waveform(for song: Song) -> Waveform?` returns the waveform if it is ready. Otherwise it starts the analysis once, and the view refreshes when the analysis finishes.
+- Keeps waveforms in memory by song, and also on disk as `waveform.bin` in the song's folder (`song.pathForMediaFile`). That way a long song is only analyzed once.
+- The cache **does not touch `song.plist`**. Its keys must not change, so the graph data lives in its own file.
+- `func sourceURL(for song:) -> URL?` returns `song.url` (if it is a file) or `song.mediaItem?.assetURL`, and nil otherwise.
+
+**3. `UI/WaveformView.swift` (new)**
+- `WaveformView(levels:, range: ClosedRange<Double>, playhead: Double, clipMarks: [Double])`.
+- Draws with `Canvas`: a bar or mirrored filled shape for each pixel column, a 2 pt playback head line in accent red, and faint ticks at clip boundaries.
+- The `range` parameter lets the same view show:
+  - the **whole song** in play mode, or
+  - **only the current clip**, zoomed in, in edit mode. The head moves with `scrubPosition`, which helps when picking a Split point.
+- Optional: drag on the graph to seek, using the same `scrubEditingChanged` path as the Slider.
+
+**4. Hook it into [PlayerView.swift](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift)**
+- In `controlsBar`, add `WaveformView` above the `Slider`, about 40 pt tall, with the same horizontal padding.
+- Show it only when `WaveformStore.shared.waveform(for: song)` returns a waveform.
+- While the analysis runs, show a thin placeholder bar so the layout doesn't jump.
+
+**5. Tests and previews**
+- `SongClips-swiftUITests/WaveformTests.swift`:
+  - Analyze a tone made with `MockAudio.makeToneFile` and check the bin count against the duration and that the levels are flat (constant amplitude 0.2).
+  - Add an `amplitude` ramp option to `MockAudio` so a test can check that levels rise over time. The ramp also makes the preview easier to judge by eye.
+  - Check that a waveform saved to disk and loaded back is the same.
+- The existing `#Preview("Tones (AVPlayer)")` should show the graph. `"No media (clock)"` should show none.
+
+## Steps (each small enough to commit on its own)
+1. `Waveform.analyze` plus unit tests on mock tones.
+2. `WaveformView` with a static preview (fake levels, playhead at 0.3).
+3. `WaveformStore` with the memory and disk cache, plus the save/load test.
+4. Connect it in `controlsBar` in play mode.
+5. Clip-range zoom in edit mode, plus clip boundary ticks.
+6. (Optional) Drag on the graph to seek.
+
+## Risks
+- **DRM tracks:** many Music library songs return a nil `assetURL`, so the graph will be missing for those. That's expected, but users may not know why.
+- **Analysis time:** a 5-minute song takes roughly 0.5–1 s on a device, which is fine in the background. The disk cache keeps it from repeating.
+- **Clip rate and speed shifts:** these don't affect the graph, because it is drawn against song time and not wall-clock time.
+
+## Questions for you
+1. **Placement:** above the slider (my recommendation), or replace the slider with the graph and seek by dragging on it?
+2. **Edit mode:** zoom to the current clip (my recommendation), or always show the whole song?
+3. **Clip boundary ticks** on the graph: yes or no?
+
+Tell me which choices you want, or say go and I'll use my recommendations and start at step 1.
+
+*Time: 43s · Cost: $0.4841 (input 12, output 4.2k, cache write 43.5k, cache read 255.3k) · session $0.4841*

@@ -13,10 +13,12 @@ enum MockAudio {
     /// Write a mono PCM file of `duration` seconds to the temporary folder.
     /// The file is split into `sections` equal parts, each a different pitch,
     /// so a person listening to a test run can hear which clip is playing.
+    /// With `rampUp`, the volume rises from a tenth to full over the file, for the volume graph.
     static func makeToneFile(
         named name: String,
         duration: TimeInterval,
         sections: Int = 1,
+        rampUp: Bool = false,
         sampleRate: Double = 44_100
     ) throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).caf")
@@ -47,7 +49,8 @@ enum MockAudio {
                 let frame = Int(written) + i
                 let section = min(Int(Double(frame) / sectionFrames), max(sections, 1) - 1)
                 let frequency = 440.0 * pow(1.5, Double(section))
-                samples[i] = Float(0.2 * sin(2 * .pi * frequency * Double(frame) / sampleRate))
+                let gain = rampUp ? 0.1 + 0.9 * Double(frame) / Double(totalFrames) : 1
+                samples[i] = Float(0.2 * gain * sin(2 * .pi * frequency * Double(frame) / sampleRate))
             }
             try file.write(from: buffer)
             written += count

@@ -135,3 +135,18 @@ ie. replace all uses of bundleImage
 as show in screenshots/2026-12-02-library-button-clipped.jpg
 Library and Camera labels are clipped
 make button text appear on one line without clipping
+
+0.18
+
+in aa/SongClips-swiftUI
+plan new feature to show graph of the sound samples volume
+with a playback head line marking current position
+
+Placement: above the slider (my recommendation), or replace the slider with the graph and seek by dragging on it?
+Edit mode: zoom to the current clip (my recommendation), or always show the whole song?
+Clip boundary ticks on the graph: yes or no?
+
+Placement: above the slider
+Edit mode: zoom to the current
+Clip boundary ticks on the graph: yes
+

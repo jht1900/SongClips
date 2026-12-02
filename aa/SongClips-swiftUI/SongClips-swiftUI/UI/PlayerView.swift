@@ -215,6 +215,8 @@ struct PlayerView: View {
                     .buttonStyle(IconButtonStyle())
             }
 
+            waveformGraph
+
             Slider(value: scrubBinding, in: 0...1) { editing in
                 scrubEditingChanged(editing)
             }
@@ -237,6 +239,23 @@ struct PlayerView: View {
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)
         .background(Color.controlBar.opacity(0.7))
+    }
+
+    /// Volume graph of the song, or of the current clip when editing, with the playback head.
+    /// Hidden when the song's audio can't be read (streams, protected Music library items).
+    @ViewBuilder
+    private var waveformGraph: some View {
+        let store = WaveformStore.shared
+        if let song, store.isAvailable(for: song) {
+            let range = editMode ? clipStart...(clipStart + max(clipDuration, 0.001)) : 0...max(songDuration, 0.001)
+            WaveformView(
+                waveform: store.waveform(for: song),
+                range: range,
+                playhead: scrubPosition,
+                clipStarts: song.clips.map(\.startTime)
+            )
+            .padding(.horizontal, 14)
+        }
     }
 
     private var clipNumberText: String {
