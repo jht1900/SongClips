@@ -960,3 +960,85 @@ I've read the playback code and have enough to write the plan. Here it is.
 Tell me which choices you want, or say go and I'll use my recommendations and start at step 1.
 
 *Time: 43s · Cost: $0.4841 (input 12, output 4.2k, cache write 43.5k, cache read 255.3k) · session $0.4841*
+
+---
+
+## User (12/2/2026, 2:45:16 PM)
+
+```
+1. place above slider
+```
+
+## Assistant
+
+I'll use my recommendations for the other two questions: zoom to the current clip in edit mode, and show clip boundary ticks. First I'll check how the Xcode project picks up new files.
+
+*Time: 9s · Cost: $0.0581 (input 6, output 874, cache write 1.7k, cache read 135.8k) · session $0.5422*
+
+---
+
+## User (12/2/2026, 2:45:40 PM)
+
+```
+[Request interrupted by user]
+```
+
+## Assistant
+
+
+
+*Time: 47s · Cost: $0.0000 (input 0, output 0, cache write 0, cache read 0) · session $0.5422*
+
+---
+
+## User (12/2/2026, 2:46:27 PM)
+
+```
+Placement: above the slider
+Edit mode: zoom to the current
+Clip boundary ticks on the graph: yes
+```
+
+## Assistant
+
+Now hooking it into the player's controls bar, above the slider.
+
+Now the ramp option in MockAudio and the tests.
+
+I'll also turn the ramp on for the mock song, so the preview shows a visible shape instead of a flat block.
+
+All 4 new tests pass. Now I'll run the full test suite and check for new compiler warnings.
+
+All 10 tests pass and there are no new warnings. Next I'll check the graph visually in the simulator.
+
+The simulator opened on the song list, and I can't tap into the player from here. Instead, a temporary test will render the graph from the real mock tone file into a PNG.
+
+The PNG wasn't written. One more try: write it to the simulator's temp folder and print the failure reason.
+
+The render test is hanging, probably because the app I launched earlier is still running in the same simulator. I'll stop it and clean up rather than keep fighting it.
+
+Git now lists TmpRenderTests.swift as a deleted tracked file, which is unexpected. Checking whether it already existed in the repo.
+
+The volume graph is in. It sits above the slider, with a red playback head line and faint ticks where clips start. In edit mode it zooms to just the current clip, so you can see where you'll split. All 10 tests pass (4 of them new) with no new warnings. I haven't seen it inside the player screen: the simulator opened on the song list and I couldn't tap into a song from here. A separate attempt to render the graph to an image hung, so I stopped it.
+
+**One thing to fix:** you committed 0.18 while my temporary render test, `SongClips-swiftUITests/TmpRenderTests.swift`, was still in the folder, so it went into that commit. I've deleted the file but haven't committed the deletion. You can fold it into your next commit or amend 0.18.
+
+**How it works:**
+- The graph shows how loud the song is over time: 20 bars per second, scaled so the loudest part reaches the top.
+- It reads the song's audio file separately from playback. That takes well under a second for a short file, and the result is saved as `waveform.plist` in the song's folder so each song is only read once. `song.plist` is unchanged.
+- The graph is hidden when the audio can't be read: remote streams, and Apple Music songs that are protected or not downloaded.
+- While a song is still being read, a thin flat line holds the space so the controls don't jump.
+
+**Files:**
+- [Waveform.swift](aa/SongClips-swiftUI/SongClips-swiftUI/Model/Waveform.swift) reads the audio and works out the loudness.
+- [WaveformStore.swift](aa/SongClips-swiftUI/SongClips-swiftUI/Model/WaveformStore.swift) finds each song's audio file and keeps the results.
+- [WaveformView.swift](aa/SongClips-swiftUI/SongClips-swiftUI/UI/WaveformView.swift) draws the graph and has its own Xcode preview.
+- [PlayerView.swift](aa/SongClips-swiftUI/SongClips-swiftUI/UI/PlayerView.swift) gets the new `waveformGraph`, placed above the slider in `controlsBar`.
+- The mock "Tone Study" song now gets louder from start to end, so the graph has a visible shape in previews and the simulator.
+- [WaveformTests.swift](aa/SongClips-swiftUI/SongClips-swiftUITests/WaveformTests.swift) holds the new tests.
+
+To look at it yourself, open the `Waveform` preview in WaveformView.swift or the `Tones (AVPlayer)` preview in PlayerView.swift. In the simulator, launch with `-mockSongs YES` and open Tone Study.
+
+I left out dragging on the graph to seek, which the plan marked optional. Tell me if you want it.
+
+*Time: 13m 36s · Cost: $0.8416 (input 42, output 17.1k, cache write 24.5k, cache read 1520.3k) · session $1.3839*

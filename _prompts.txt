@@ -150,3 +150,5 @@ Placement: above the slider
 Edit mode: zoom to the current
 Clip boundary ticks on the graph: yes
 
+add dragging on the graph to seek
+
