@@ -103,3 +103,11 @@ add the test target and the mock-audio
 
 in aa/SongClips-swiftUI
 use mock code to allow for SwiftUI preview in Xcode and simulator
+
+0.15
+
+in aa/SongClips-swiftUI
+as show in this screenshot: screenshots/12-02-2026-buttons-too-high.png
+the edit clips button bar is too high
+place right above playback controls
+

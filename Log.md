@@ -712,3 +712,31 @@ I added a mock mode to `aa/SongClips-swiftUI`. It gives Xcode previews and the s
 I also moved `MockAudio.swift` out of the test target and into the app, at `SongClips-swiftUI/Mock/`, so previews, the simulator and the tests all use the same file.
 
 *Time: 3m 18s · Cost: $1.4077 (input 34, output 16.3k, cache write 99.5k, cache read 1427.7k) · session $1.4077*
+
+---
+
+## User (12/2/2026, 1:59:16 PM)
+
+```
+in aa/SongClips-swiftUI
+as show in this screenshot: screenshots/12-02-2026-buttons-too-high.png
+the edit clips button bar is too high
+place right above playback controls
+```
+
+## Assistant
+
+Moving the Split/Merge bar out of the top edit panels and putting it at the bottom, directly above the controls bar.
+
+Now a quick build to make sure it compiles.
+
+The Edit Clips bar (Split Clip / Merge Clip) now sits directly above the playback controls. The build succeeds, but I haven't run the app or the SwiftUI preview to check how it looks.
+
+The change is in [PlayerView.swift](SongClips-swiftUI/UI/PlayerView.swift):
+- I moved the bar out of `editPanels` into its own view, `editClipsBar`.
+- In `body` it now goes after the `Spacer` and just before `controlsBar`, so it sits on top of the controls with no gap.
+- "Add text" and the photo bar (for non-video songs) stay at the top as before.
+
+The bar shows whenever you're in edit mode, even when the playback controls are hidden. In that case it sits at the very bottom of the screen.
+
+*Time: 35s · Cost: $0.3039 (input 14, output 2.1k, cache write 26.2k, cache read 260.8k) · session $0.3039*

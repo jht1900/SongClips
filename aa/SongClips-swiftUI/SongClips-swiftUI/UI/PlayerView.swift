@@ -59,6 +59,9 @@ struct PlayerView: View {
                     editPanels
                 }
                 Spacer(minLength: 0)
+                if editMode {
+                    editClipsBar
+                }
                 if !uiHidden {
                     controlsBar
                 }
@@ -306,21 +309,24 @@ struct PlayerView: View {
                 .frame(maxWidth: .infinity)
                 .background(Color.controlBar.opacity(0.7))
             }
-
-            HStack(spacing: 0) {
-                bundleImage("txt_edit.png").resizable().frame(width: 64, height: 50)
-                Button(action: splitAction) {}
-                    .buttonStyle(ImageButtonStyle(normal: "split.png", pressed: "split_hi.png", height: 74))
-                    .frame(width: 128)
-                Button(action: mergeAction) {}
-                    .buttonStyle(ImageButtonStyle(normal: "merge.png", pressed: "merge_hi.png", height: 74))
-                    .frame(width: 128)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: 320)
-            .frame(maxWidth: .infinity)
-            .background(Color.controlBar.opacity(0.7))
         }
+    }
+
+    /// Split and merge, placed right above the playback controls.
+    private var editClipsBar: some View {
+        HStack(spacing: 0) {
+            bundleImage("txt_edit.png").resizable().frame(width: 64, height: 50)
+            Button(action: splitAction) {}
+                .buttonStyle(ImageButtonStyle(normal: "split.png", pressed: "split_hi.png", height: 74))
+                .frame(width: 128)
+            Button(action: mergeAction) {}
+                .buttonStyle(ImageButtonStyle(normal: "merge.png", pressed: "merge_hi.png", height: 74))
+                .frame(width: 128)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: 320)
+        .frame(maxWidth: .infinity)
+        .background(Color.controlBar.opacity(0.7))
     }
 
     // MARK: Scrubber
