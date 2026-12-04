@@ -1071,3 +1071,52 @@ The first full test run after the change had 5 failures, all in the timing-based
 I haven't committed anything. `TmpRenderTests.swift` is still deleted in the working tree and that deletion isn't committed yet, so include it in your next commit.
 
 *Time: 5m 55s · Cost: $0.2432 (input 14, output 3.8k, cache write 6.2k, cache read 588.6k) · session $1.6271*
+
+---
+
+## User (12/3/2026, 8:21:12 PM)
+
+```
+in aa/SongClips-swiftUI
+in SongListView
+update navigationTitle
+to show app name, version, and build number
+```
+
+## Assistant
+
+The song list's title now shows the app name, version and build number. With the current project settings it reads **"SongClips 4.0 (7)"**. I haven't built or run the app to check it on screen.
+
+- **[Song.swift](aa/SongClips-swiftUI/SongClips-swiftUI/Model/Song.swift):** I added three properties to `AppInfo`:
+  - `version` reads `CFBundleShortVersionString`, which comes from `MARKETING_VERSION`.
+  - `build` reads `CFBundleVersion`, which comes from `CURRENT_PROJECT_VERSION`.
+  - `nameVersionBuild` joins them as "SongClips 4.0 (7)".
+- **[SongListView.swift:66](aa/SongClips-swiftUI/SongClips-swiftUI/UI/SongListView.swift#L66):** `.navigationTitle(AppInfo.nameVersionBuild)`.
+
+**What you'll see:** your recent commits mention version 0.18, but the project's version setting (`MARKETING_VERSION`) is still 4.0. If you want the title to say 0.18, change that setting.
+
+The text export still writes `AppInfo.nameVersion` ("SongClips 7", using only the build number), so the export format hasn't changed.
+
+The title uses inline display mode, so a long string could get cut off on small screens.
+
+*Time: 15s · Cost: $0.2814 (input 10, output 1.6k, cache write 26.9k, cache read 171.1k) · session $0.2814*
+
+---
+
+## User (12/3/2026, 8:22:34 PM)
+
+```
+move version and build number
+to bottom of screen in small text
+```
+
+## Assistant
+
+The version and build number now show as a small grey line centred at the bottom of the song list: **"Version 4.0 (7)"**. The title at the top is back to just the app name. I haven't built or run the app.
+
+- **[SongListView.swift](aa/SongClips-swiftUI/SongClips-swiftUI/UI/SongListView.swift):** I added the line in a `.safeAreaInset(edge: .bottom)`, so the list stops above it instead of scrolling underneath. It uses the smallest standard text size (`.caption2`) in secondary grey. The title is `.navigationTitle(AppInfo.name)` again.
+- **[Song.swift](aa/SongClips-swiftUI/SongClips-swiftUI/Model/Song.swift):** I replaced `AppInfo.nameVersionBuild` with `AppInfo.versionBuild`, which gives "Version 4.0 (7)". Nothing else used the old one.
+
+If you want the line to scroll with the list instead of staying fixed at the bottom, I can put it in the list's footer.
+
+*Time: 9s · Cost: $0.0657 (input 8, output 969, cache write 2.4k, cache read 134.8k) · session $0.3471*

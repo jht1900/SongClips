@@ -63,7 +63,14 @@ struct SongListView: View {
         }
         .listStyle(.plain)
         .environment(\.editMode, $editMode)
-        .navigationTitle(AppInfo.nameVersion)
+        .safeAreaInset(edge: .bottom) {
+            Text(AppInfo.versionBuild)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+        }
+        .navigationTitle(AppInfo.name)
         .navigationBarTitleDisplayMode(.inline)
         .songClipsNavigationBar()
         .toolbar {

@@ -543,6 +543,21 @@ enum AppInfo {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "SongClips"
     }
 
+    /// Marketing version, e.g. "0.18".
+    static var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
+    /// Build number, e.g. "7".
+    static var build: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+    }
+
+    /// e.g. "Version 0.18 (7)".
+    static var versionBuild: String {
+        "Version \(version) (\(build))"
+    }
+
     /// e.g. "SongClips 1".
     static var nameVersion: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""

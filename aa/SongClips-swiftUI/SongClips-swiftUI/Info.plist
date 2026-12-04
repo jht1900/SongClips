@@ -41,9 +41,9 @@
 		<true/>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>Access to your songs</string>
+	<string>Access your Music library to create song clips to annote with text and images</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Access your camera</string>
+	<string>Access your camera to add photos to song clips</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

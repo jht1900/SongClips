@@ -156,3 +156,32 @@ add dragging on the graph to seek
 
 >> on device not loop on clip
 >> timeline display not consistent
+
+0.20
+
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Access your Music library to create song clips to annote with text and images</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Access your camera to add photos to song clips</string>
+
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    showOptions = true
+                } label: {
+                    Image(systemName: "music.note.list")
+                }
+                .confirmationDialog("Options", isPresented: $showOptions, titleVisibility: .hidden) {
+                    Button("SongClips Website") { openInBrowser(AppConfig.webSite) }
+                    Button("Cancel", role: .cancel) {}
+                }
+            }
+
+AppInfo.nameVersion
+
+in aa/SongClips-swiftUI
+in SongListView
+update navigationTitle
+to show app name, version, and build number
+
+move version and build number
+to bottom of screen in small text
