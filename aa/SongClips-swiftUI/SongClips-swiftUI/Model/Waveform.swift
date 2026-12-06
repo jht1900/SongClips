@@ -101,6 +101,18 @@ nonisolated struct Waveform: Codable, Equatable, Sendable {
         return Waveform(source: url.absoluteString, duration: duration, levels: levels)
     }
 
+    /// A stand-in for a song whose audio can't be read: a flat line with a peak every `interval` seconds,
+    /// so the graph still shows where the playback head is in the song.
+    static func placeholder(duration: TimeInterval, interval: TimeInterval = 10) -> Waveform {
+        let duration = max(duration, 0.001)
+        let binCount = min(max(Int(duration * binsPerSecond), 1), maxBins)
+        var levels = [Float](repeating: 0.05, count: binCount)
+        for time in stride(from: 0, to: duration, by: interval) {
+            levels[min(Int(time / duration * Double(binCount)), binCount - 1)] = 1
+        }
+        return Waveform(source: "placeholder", duration: duration, levels: levels)
+    }
+
     // MARK: Saving
 
     func write(to url: URL) throws {

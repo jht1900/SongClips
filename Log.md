@@ -1120,3 +1120,31 @@ The version and build number now show as a small grey line centred at the bottom
 If you want the line to scroll with the list instead of staying fixed at the bottom, I can put it in the list's footer.
 
 *Time: 9s · Cost: $0.0657 (input 8, output 969, cache write 2.4k, cache read 134.8k) · session $0.3471*
+
+---
+
+## User (12/5/2026, 7:03:00 PM)
+
+```
+in aa/SongClips-swiftUI
+in PlayerView when no auto samples 
+show place holder WaveformView 
+with a sample peak every 10 seconds
+```
+
+## Assistant
+
+Edited the waveform model and PlayerView; building to check it compiles.
+
+When a song's audio can't be read for the automatic waveform (streams, protected Music library items), PlayerView now shows a placeholder waveform instead of nothing. The project builds with no errors, but I haven't run it on a device or simulator.
+
+**What it looks like:** a thin flat line with one full-height bar every 10 seconds (at 0s, 10s, 20s and so on). It still shows the playback head and clip boundary ticks, and you can drag on it to move the playback head, just like the real waveform. In edit mode it zooms to the current clip, so only the 10-second marks that fall inside the clip appear.
+
+**Changes:**
+- [Waveform.swift](SongClips-swiftUI/Model/Waveform.swift): added `Waveform.placeholder(duration:interval:)`, which makes the flat line with a peak every `interval` seconds (default 10).
+- [PlayerView.swift](SongClips-swiftUI/UI/PlayerView.swift): `waveformGraph` now shows whenever a song is loaded, and uses the placeholder when `WaveformStore` reports the audio isn't available.
+- [WaveformView.swift](SongClips-swiftUI/UI/WaveformView.swift): added a 60-second placeholder example to the `#Preview` so you can see it in Xcode.
+
+While a readable song is still being analyzed, you still get the existing plain flat line, not the placeholder.
+
+*Time: 38s · Cost: $0.4121 (input 16, output 2.8k, cache write 33.7k, cache read 431.0k) · session $0.4121*

@@ -242,15 +242,17 @@ struct PlayerView: View {
     }
 
     /// Volume graph of the song, or of the current clip when editing, with the playback head.
-    /// Hidden when the song's audio can't be read (streams, protected Music library items).
-    /// Dragging on it seeks, like the slider.
+    /// When the song's audio can't be read (streams, protected Music library items), a placeholder
+    /// with a peak every 10 seconds is shown instead. Dragging on it seeks, like the slider.
     @ViewBuilder
     private var waveformGraph: some View {
         let store = WaveformStore.shared
-        if let song, store.isAvailable(for: song) {
+        if let song {
             let range = editMode ? clipStart...(clipStart + max(clipDuration, 0.001)) : 0...max(songDuration, 0.001)
             WaveformView(
-                waveform: store.waveform(for: song),
+                waveform: store.isAvailable(for: song)
+                    ? store.waveform(for: song)
+                    : Waveform.placeholder(duration: songDuration),
                 range: range,
                 playhead: scrubPosition,
                 clipStarts: song.clips.map(\.startTime),

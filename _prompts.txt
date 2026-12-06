@@ -185,3 +185,11 @@ to show app name, version, and build number
 
 move version and build number
 to bottom of screen in small text
+
+0.21
+
+in aa/SongClips-swiftUI
+in PlayerView when no auto samples 
+show place holder WaveformView 
+with a sample peak every 10 seconds
+

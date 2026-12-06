@@ -99,6 +99,7 @@ struct WaveformView: View {
         }
         WaveformView(waveform: waveform, range: 5...12, playhead: 0.6)
         WaveformView(waveform: nil, range: 0...20, playhead: 0.1)
+        WaveformView(waveform: .placeholder(duration: 60), range: 0...60, playhead: 0.4)
     }
     .padding()
     .background(Color.controlBar)
